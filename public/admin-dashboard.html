@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rang Mahal - Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #8B0000, #DAA520);
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo .icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+        }
+
+        .login-logo h1 {
+            font-size: 28px;
+            color: #8B0000;
+            margin-bottom: 5px;
+        }
+
+        .login-logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #DAA520;
+            box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #8B0000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background: #DAA520;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .default-creds {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .default-creds code {
+            background: rgba(0,0,0,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            display: none;
+            padding: 20px;
+        }
+
+        .dashboard-container.show {
+            display: block;
+        }
+
+        /* Rest of dashboard styles (same as before) */
+        .header {
+            background: linear-gradient(135deg, #8B0000, #DAA520);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-left h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header-left p {
+            opacity: 0.9;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .admin-info {
+            text-align: right;
+        }
+
+        .admin-info .name {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .admin-info .role {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #8B0000;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 0;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab:hover {
+            color: #8B0000;
+        }
+
+        .tab.active {
+            color: #8B0000;
+            border-bottom-color: #DAA520;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Controls and Stats (same as before) */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .refresh-btn, .filter-btn, .add-menu-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn {
+            background: #DAA520;
+            color: white;
+        }
+
+        .refresh-btn:hover {
+            background: #B8860B;
+            transform: translateY(-2px);
+        }
+
+        .filter-btn {
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .filter-btn.active {
+            background: #8B0000;
+            color: white;
+            border-color: #8B0000;
+        }
+
+        .add-menu-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-menu-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            border-left: 4px solid #DAA520;
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #8B0000;
+        }
+
+        /* Orders Container */
+        .content-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        /* Order cards (same styles as before) */
+        .order-card {
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .order-card:hover {
+            border-color: #DAA520;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .order-number {
+            font-size: 22px;
+            font-weight: bold;
+            color: #8B0000;
+        }
+
+        .order-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-pending { background: #FFF3CD; color: #856404; }
+        .status-preparing { background: #CCE5FF; color: #004085; }
+        .status-ready { background: #D4EDDA; color: #155724; }
+        .status-completed { background: #D1ECF1; color: #0C5460; }
+
+        /* Menu Management */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-item-card {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item-card:hover {
+            border-color: #DAA520;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .menu-item-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #8B0000;
+        }
+
+        .menu-item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #DAA520;
+        }
+
+        .menu-item-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .menu-item-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .edit-btn, .delete-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #0056b3;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #8B0000, #DAA520);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .modal-body .form-group {
+            margin-bottom: 20px;
+        }
+
+        .modal-body .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .modal-body .form-group input,
+        .modal-body .form-group select,
+        .modal-body .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        .modal-body .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 14px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background: #218838;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="icon">🏰</div>
+                <h1>Rang Mahal</h1>
+                <p>Admin Dashboard</p>
+            </div>
+
+            <div class="error-msg" id="loginError"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <button type="submit" class="login-btn">🔐 Login</button>
+            </form>
+
+            <div class="default-creds">
+                <strong>⚠️ Default Credentials:</strong><br>
+                Username: <code>admin</code><br>
+                Password: <code>admin123</code><br>
+                <small style="display:block; margin-top:8px;">Change these in the code for security!</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard (Hidden until login) -->
+    <div class="dashboard-container" id="dashboardContainer">
+        <div class="header">
+            <div class="header-left">
+                <h1>🏰 Rang Mahal - Admin Dashboard</h1>
+                <p>Real-time order management system</p>
+            </div>
+            <div class="header-right">
+                <div class="admin-info">
+                    <div class="name" id="adminName">Admin</div>
+                    <div class="role">Administrator</div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">🚪 Logout</button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('orders')">📋 Orders</button>
+            <button class="tab" onclick="switchTab('menu')">🍛 Menu Management</button>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="tab-content active" id="ordersTab">
+            <div class="controls">
+                <button class="refresh-btn" onclick="loadOrders()">🔄 Refresh Orders</button>
+                <button class="filter-btn active" data-filter="all" onclick="filterOrders('all')">All Orders</button>
+                <button class="filter-btn" data-filter="pending" onclick="filterOrders('pending')">Pending</button>
+                <button class="filter-btn" data-filter="preparing" onclick="filterOrders('preparing')">Preparing</button>
+                <button class="filter-btn" data-filter="ready" onclick="filterOrders('ready')">Ready</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Pending Orders</h3>
+                    <div class="number" id="pendingCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Preparing</h3>
+                    <div class="number" id="preparingCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Ready</h3>
+                    <div class="number" id="readyCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Today's Revenue</h3>
+                    <div class="number" id="todayRevenue">$0</div>
+                </div>
+            </div>
+
+            <div class="content-box">
+                <div class="content-header">
+                    <h2>📋 Recent Orders</h2>
+                    <span id="lastUpdate">Last updated: Never</span>
+                </div>
+                <div id="ordersList">
+                    <div style="text-align:center; padding:40px; color:#666;">Loading orders...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Management Tab -->
+        <div class="tab-content" id="menuTab">
+            <div class="controls">
+                <button class="add-menu-btn" onclick="openAddMenuModal()">➕ Add New Item</button>
+            </div>
+
+            <div class="content-box">
+                <div class="content-header">
+                    <h2>🍛 Menu Items</h2>
+                    <span id="menuCount">0 items</span>
+                </div>
+                <div class="menu-grid" id="menuGrid">
+                    <div style="text-align:center; padding:40px; color:#666;">Loading menu...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Menu Modal -->
+    <div class="modal" id="menuModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Menu Item</h2>
+                <button class="close-modal" onclick="closeMenuModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="menuForm" onsubmit="saveMenuItem(event)">
+                    <input type="hidden" id="editingItemId">
+                    
+                    <div class="form-group">
+                        <label for="itemName">Item Name *</label>
+                        <input type="text" id="itemName" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemCategory">Category *</label>
+                        <select id="itemCategory" required>
+                            <option value="">Select category...</option>
+                            <option value="starters">Starters</option>
+                            <option value="mains">Main Course</option>
+                            <option value="breads">Breads</option>
+                            <option value="rice">Rice & Biryani</option>
+                            <option value="desserts">Desserts</option>
+                            <option value="drinks">Beverages</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemPrice">Price ($) *</label>
+                        <input type="number" id="itemPrice" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemDescription">Description</label>
+                        <textarea id="itemDescription" placeholder="Brief description of the item..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemEmoji">Emoji Icon</label>
+                        <input type="text" id="itemEmoji" placeholder="🍛" maxlength="2">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="itemSpice">Spice Level</label>
+                        <select id="itemSpice">
+                            <option value="mild">Mild</option>
+                            <option value="medium">Medium</option>
+                            <option value="hot">Hot</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="itemVeg">
+                            Vegetarian
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="itemFeatured">
+                            Featured Item (Chef's Special)
+                        </label>
+                    </div>
+
+                    <button type="submit" class="save-btn">💾 Save Item</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - REPLACE WITH YOUR ACTUAL API URL
+        const API_URL = 'https://rang-mahal.vercel.app'; // CHANGE THIS!
+        
+        // Login credentials - CHANGE THESE FOR SECURITY!
+        const ADMIN_CREDENTIALS = {
+            'admin': 'admin123',
+            'chef': 'chef123'
+        };
+
+        let currentFilter = 'all';
+        let currentTab = 'orders';
+        let menuItems = [];
+        let editingItemId = null;
+
+        // Check if already logged in
+        window.onload = function() {
+            const loggedIn = sessionStorage.getItem('adminLoggedIn');
+            const adminUser = sessionStorage.getItem('adminUser');
+            
+            if (loggedIn === 'true' && adminUser) {
+                showDashboard(adminUser);
+            }
+        };
+
+        // Handle login
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('loginError');
+
+            if (ADMIN_CREDENTIALS[username] && ADMIN_CREDENTIALS[username] === password) {
+                sessionStorage.setItem('adminLoggedIn', 'true');
+                sessionStorage.setItem('adminUser', username);
+                showDashboard(username);
+            } else {
+                errorMsg.textContent = '❌ Invalid username or password';
+                errorMsg.classList.add('show');
+                setTimeout(() => {
+                    errorMsg.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Handle logout
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('adminLoggedIn');
+                sessionStorage.removeItem('adminUser');
+                document.getElementById('loginContainer').style.display = 'flex';
+                document.getElementById('dashboardContainer').classList.remove('show');
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // Show dashboard after successful login
+        function showDashboard(username) {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').classList.add('show');
+            document.getElementById('adminName').textContent = username.charAt(0).toUpperCase() + username.slice(1);
+            loadOrders();
+            loadMenu();
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+            
+            currentTab = tab;
+            
+            if (tab === 'menu') {
+                loadMenu();
+            }
+        }
+
+        // Load orders (same as before)
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_URL}/api/orders`);
+                const data = await response.json();
+
+                if (data.success) {
+                    displayOrders(data.orders);
+                    updateStats(data.orders);
+                    document.getElementById('lastUpdate').textContent = 
+                        `Last updated: ${new Date().toLocaleTimeString()}`;
+                }
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        // Display orders (simplified version)
+        function displayOrders(orders) {
+            const ordersList = document.getElementById('ordersList');
+            const filtered = currentFilter === 'all' ? orders : orders.filter(o => o.status === currentFilter);
+
+            if (filtered.length === 0) {
+                ordersList.innerHTML = '<div style="text-align:center; padding:40px; color:#999;">No orders</div>';
+                return;
+            }
+
+            ordersList.innerHTML = filtered.map(order => `
+                <div class="order-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                        <div class="order-number">Order #${order.orderNumber}</div>
+                        <span class="order-status status-${order.status}">${order.status.toUpperCase()}</span>
+                    </div>
+                    <p><strong>Customer:</strong> ${order.customer.firstName} ${order.customer.lastName}</p>
+                    <p><strong>Phone:</strong> ${order.customer.phone}</p>
+                    <p><strong>Total:</strong> $${order.total.toFixed(2)}</p>
+                    <div style="margin-top:15px;">
+                        ${order.status === 'pending' ? `<button onclick="updateStatus('${order._id}', 'preparing')" style="padding:8px 16px; background:#4169E1; color:white; border:none; border-radius:6px; cursor:pointer;">Start Preparing</button>` : ''}
+                        ${order.status === 'preparing' ? `<button onclick="updateStatus('${order._id}', 'ready')" style="padding:8px 16px; background:#32CD32; color:white; border:none; border-radius:6px; cursor:pointer;">Mark Ready</button>` : ''}
+                        ${order.status === 'ready' ? `<button onclick="updateStatus('${order._id}', 'completed')" style="padding:8px 16px; background:#17A2B8; color:white; border:none; border-radius:6px; cursor:pointer;">Complete</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update stats
+        function updateStats(orders) {
+            const pending = orders.filter(o => o.status === 'pending').length;
+            const preparing = orders.filter(o => o.status === 'preparing').length;
+            const ready = orders.filter(o => o.status === 'ready').length;
+            
+            const today = new Date().toDateString();
+            const todayOrders = orders.filter(o => new Date(o.createdAt).toDateString() === today);
+            const revenue = todayOrders.reduce((sum, o) => sum + o.total, 0);
+
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('preparingCount').textContent = preparing;
+            document.getElementById('readyCount').textContent = ready;
+            document.getElementById('todayRevenue').textContent = `$${revenue.toFixed(2)}`;
+        }
+
+        // Update order status
+        async function updateStatus(orderId, status) {
+            try {
+                const response = await fetch(`${API_URL}/api/update-status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ orderId, status })
+                });
+
+                if (response.ok) {
+                    loadOrders();
+                } else {
+                    alert('Failed to update status');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating status');
+            }
+        }
+
+        // Filter orders
+        function filterOrders(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            loadOrders();
+        }
+
+        // Load menu items
+        async function loadMenu() {
+            try {
+                const response = await fetch(`${API_URL}/api/menu`);
+                const data = await response.json();
+
+                if (data.success) {
+                    menuItems = data.items;
+                    displayMenu();
+                }
+            } catch (error) {
+                console.error('Error loading menu:', error);
+                // If API fails, load from localStorage
+                const saved = localStorage.getItem('menuItems');
+                if (saved) {
+                    menuItems = JSON.parse(saved);
+                    displayMenu();
+                }
+            }
+        }
+
+        // Display menu
+        function displayMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            document.getElementById('menuCount').textContent = `${menuItems.length} items`;
+
+            if (menuItems.length === 0) {
+                menuGrid.innerHTML = '<div style="text-align:center; padding:40px; color:#999;">No menu items. Click "Add New Item" to get started!</div>';
+                return;
+            }
+
+            menuGrid.innerHTML = menuItems.map(item => `
+                <div class="menu-item-card">
+                    <div class="menu-item-header">
+                        <div>
+                            <div class="menu-item-name">${item.emoji || '🍛'} ${item.name}</div>
+                            <span class="menu-item-category">${item.category}</span>
+                        </div>
+                        <div class="menu-item-price">$${item.price.toFixed(2)}</div>
+                    </div>
+                    <div class="menu-item-description">${item.description || 'No description'}</div>
+                    <div class="menu-item-actions">
+                        <button class="edit-btn" onclick="editMenuItem('${item.id}')">✏️ Edit</button>
+                        <button class="delete-btn" onclick="deleteMenuItem('${item.id}')">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open add menu modal
+        function openAddMenuModal() {
+            document.getElementById('modalTitle').textContent = 'Add Menu Item';
+            document.getElementById('menuForm').reset();
+            document.getElementById('editingItemId').value = '';
+            editingItemId = null;
+            document.getElementById('menuModal').classList.add('active');
+        }
+
+        // Close menu modal
+        function closeMenuModal() {
+            document.getElementById('menuModal').classList.remove('active');
+        }
+
+        // Edit menu item
+        function editMenuItem(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Menu Item';
+            document.getElementById('editingItemId').value = id;
+            document.getElementById('itemName').value = item.name;
+            document.getElementById('itemCategory').value = item.category;
+            document.getElementById('itemPrice').value = item.price;
+            document.getElementById('itemDescription').value = item.description || '';
+            document.getElementById('itemEmoji').value = item.emoji || '';
+            document.getElementById('itemSpice').value = item.spiceLevel || 'mild';
+            document.getElementById('itemVeg').checked = item.dietary && item.dietary.includes('veg');
+            document.getElementById('itemFeatured').checked = item.featured || false;
+
+            editingItemId = id;
+            document.getElementById('menuModal').classList.add('active');
+        }
+
+        // Save menu item
+        async function saveMenuItem(event) {
+            event.preventDefault();
+
+            const itemData = {
+                id: editingItemId || Date.now().toString(),
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                description: document.getElementById('itemDescription').value,
+                emoji: document.getElementById('itemEmoji').value || '🍛',
+                spiceLevel: document.getElementById('itemSpice').value,
+                dietary: document.getElementById('itemVeg').checked ? ['veg'] : [],
+                featured: document.getElementById('itemFeatured').checked
+            };
+
+            if (editingItemId) {
+                // Update existing
+                const index = menuItems.findIndex(i => i.id === editingItemId);
+                menuItems[index] = itemData;
+            } else {
+                // Add new
+                menuItems.push(itemData);
+            }
+
+            // Save to API
+            try {
+                await fetch(`${API_URL}/api/menu`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ items: menuItems })
+                });
+            } catch (error) {
+                console.log('API save failed, saving to localStorage');
+            }
+
+            // Always save to localStorage as backup
+            localStorage.setItem('menuItems', JSON.stringify(menuItems));
+
+            displayMenu();
+            closeMenuModal();
+            alert('Menu item saved successfully!');
+        }
+
+        // Delete menu item
+        function deleteMenuItem(id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+
+            menuItems = menuItems.filter(i => i.id !== id);
+            localStorage.setItem('menuItems', JSON.stringify(menuItems));
+            displayMenu();
+        }
+
+        // Auto-refresh orders every 30 seconds
+        setInterval(() => {
+            if (currentTab === 'orders') {
+                loadOrders();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order - Rang Mahal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF8E7 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B0000, #DAA520);
+            color: white;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .tracking-card {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            margin-bottom: 30px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #DAA520;
+            box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1);
+        }
+
+        .search-btn {
+            width: 100%;
+            padding: 15px;
+            background: #8B0000;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #DAA520;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .order-details {
+            display: none;
+        }
+
+        .order-details.show {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .order-info h3 {
+            color: #8B0000;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .order-info p {
+            margin: 8px 0;
+            color: #333;
+        }
+
+        .order-info strong {
+            color: #8B0000;
+        }
+
+        .status-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: #e0e0e0;
+            color: #999;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-icon.active {
+            background: linear-gradient(135deg, #8B0000, #DAA520);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-icon.completed {
+            background: #28a745;
+            color: white;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(139, 0, 0, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(139, 0, 0, 0);
+            }
+        }
+
+        .timeline-content {
+            margin-left: 20px;
+            flex: 1;
+        }
+
+        .timeline-content h4 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+
+        .timeline-content p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .timeline-content .time {
+            color: #999;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 30px;
+            top: 60px;
+            bottom: 60px;
+            width: 2px;
+            background: #e0e0e0;
+        }
+
+        .timeline-line.active {
+            background: linear-gradient(180deg, #28a745 0%, #DAA520 100%);
+        }
+
+        .order-items {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .order-items h4 {
+            color: #8B0000;
+            margin-bottom: 15px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #DAA520;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .total .price {
+            color: #DAA520;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .estimated-time {
+            background: linear-gradient(135deg, #FFE4B5, #FAFAD2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px solid #DAA520;
+        }
+
+        .estimated-time .time {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8B0000;
+            margin-top: 5px;
+        }
+
+        .contact-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .contact-box a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header, .tracking-card {
+                padding: 20px;
+            }
+
+            .timeline-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .timeline-line {
+                left: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏰</div>
+            <h1>Rang Mahal</h1>
+            <p>Track Your Order</p>
+        </div>
+
+        <div class="tracking-card">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="orderNumberInput" 
+                    placeholder="Enter your order number (e.g., 12345)"
+                    autofocus
+                >
+                <button class="search-btn" onclick="trackOrder()">Track Order</button>
+            </div>
+
+            <div id="result"></div>
+
+            <div class="order-details" id="orderDetails">
+                <div class="order-info">
+                    <h3>📝 Order Information</h3>
+                    <p><strong>Order Number:</strong> <span id="displayOrderNumber"></span></p>
+                    <p><strong>Order Date:</strong> <span id="orderDate"></span></p>
+                    <p><strong>Customer:</strong> <span id="customerName"></span></p>
+                    <p><strong>Delivery Method:</strong> <span id="deliveryMethod"></span></p>
+                    <p><strong>Address:</strong> <span id="deliveryAddress"></span></p>
+                </div>
+
+                <div class="estimated-time" id="estimatedTime">
+                    <p>⏰ Estimated Time</p>
+                    <div class="time" id="timeRemaining">--</div>
+                </div>
+
+                <div class="status-timeline">
+                    <div class="timeline-line" id="timelineLine"></div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-icon" id="icon-pending">📝</div>
+                        <div class="timeline-content">
+                            <h4>Order Received</h4>
+                            <p>Your order has been placed successfully</p>
+                            <div class="time" id="time-pending"></div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon" id="icon-preparing">👨‍🍳</div>
+                        <div class="timeline-content">
+                            <h4>Preparing Your Food</h4>
+                            <p>Our chefs are preparing your delicious meal</p>
+                            <div class="time" id="time-preparing"></div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon" id="icon-ready">✅</div>
+                        <div class="timeline-content">
+                            <h4 id="ready-title">Food Ready</h4>
+                            <p id="ready-desc">Your order is ready!</p>
+                            <div class="time" id="time-ready"></div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon" id="icon-completed">🎉</div>
+                        <div class="timeline-content">
+                            <h4>Order Completed</h4>
+                            <p>Enjoy your meal!</p>
+                            <div class="time" id="time-completed"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-items">
+                    <h4>🍛 Your Items</h4>
+                    <div id="itemsList"></div>
+                    <div class="total">
+                        <span>Total:</span>
+                        <span class="price" id="orderTotal">$0.00</span>
+                    </div>
+                </div>
+
+                <div class="contact-box">
+                    <p>Questions about your order?</p>
+                    <p>Call us: <a href="tel:0291234567">(02) 9123 4567</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - REPLACE WITH YOUR ACTUAL API URL
+        const API_URL = 'https://rang-mahal.vercel.app'; // CHANGE THIS!
+
+        // Get order number from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderFromUrl = urlParams.get('order');
+
+        if (orderFromUrl) {
+            document.getElementById('orderNumberInput').value = orderFromUrl;
+            trackOrder();
+        }
+
+        // Track order function
+        async function trackOrder() {
+            const orderNumber = document.getElementById('orderNumberInput').value.trim();
+            const resultDiv = document.getElementById('result');
+            const orderDetails = document.getElementById('orderDetails');
+
+            if (!orderNumber) {
+                resultDiv.innerHTML = '<div class="error">Please enter your order number</div>';
+                orderDetails.classList.remove('show');
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">🔍 Searching for your order...</div>';
+            orderDetails.classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_URL}/api/orders?orderNumber=${orderNumber}`);
+                const data = await response.json();
+
+                if (data.success && data.orders.length > 0) {
+                    const order = data.orders[0];
+                    displayOrder(order);
+                    resultDiv.innerHTML = '';
+                    orderDetails.classList.add('show');
+                    
+                    // Auto-refresh every 10 seconds
+                    setTimeout(() => trackOrder(), 10000);
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Order not found. Please check your order number and try again.</div>';
+                    orderDetails.classList.remove('show');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = '<div class="error">❌ Error connecting to server. Please try again.</div>';
+                orderDetails.classList.remove('show');
+            }
+        }
+
+        // Display order details
+        function displayOrder(order) {
+            // Order information
+            document.getElementById('displayOrderNumber').textContent = order.orderNumber;
+            document.getElementById('orderDate').textContent = new Date(order.createdAt).toLocaleString('en-AU');
+            document.getElementById('customerName').textContent = `${order.customer.firstName} ${order.customer.lastName}`;
+            document.getElementById('deliveryMethod').textContent = order.deliveryMethod === 'delivery' ? '🚚 Delivery' : '🏪 Pickup';
+            document.getElementById('deliveryAddress').textContent = order.deliveryMethod === 'delivery' ? order.address : 'Pickup at restaurant';
+
+            // Update timeline based on status
+            updateTimeline(order.status, order.createdAt);
+
+            // Calculate estimated time
+            updateEstimatedTime(order.status, order.createdAt);
+
+            // Update ready/delivery text
+            if (order.deliveryMethod === 'delivery') {
+                document.getElementById('ready-title').textContent = 'Out for Delivery';
+                document.getElementById('ready-desc').textContent = 'Your order is on the way!';
+            }
+
+            // Display items
+            const itemsList = document.getElementById('itemsList');
+            itemsList.innerHTML = order.items.map(item => `
+                <div class="item">
+                    <span>${item.quantity}x ${item.name}</span>
+                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('orderTotal').textContent = `$${order.total.toFixed(2)}`;
+        }
+
+        // Update timeline visualization
+        function updateTimeline(status, createdAt) {
+            const statuses = ['pending', 'preparing', 'ready', 'completed'];
+            const currentIndex = statuses.indexOf(status);
+
+            statuses.forEach((s, index) => {
+                const icon = document.getElementById(`icon-${s}`);
+                if (index < currentIndex) {
+                    icon.classList.add('completed');
+                    icon.classList.remove('active');
+                } else if (index === currentIndex) {
+                    icon.classList.add('active');
+                    icon.classList.remove('completed');
+                } else {
+                    icon.classList.remove('active', 'completed');
+                }
+            });
+
+            // Update timeline line
+            const line = document.getElementById('timelineLine');
+            if (currentIndex > 0) {
+                line.classList.add('active');
+            }
+
+            // Update timestamps
+            if (status === 'pending') {
+                document.getElementById('time-pending').textContent = new Date(createdAt).toLocaleTimeString('en-AU');
+            } else if (status === 'preparing') {
+                document.getElementById('time-pending').textContent = new Date(createdAt).toLocaleTimeString('en-AU');
+                document.getElementById('time-preparing').textContent = 'In progress...';
+            } else if (status === 'ready') {
+                document.getElementById('time-pending').textContent = new Date(createdAt).toLocaleTimeString('en-AU');
+                document.getElementById('time-preparing').textContent = 'Completed';
+                document.getElementById('time-ready').textContent = 'Ready now!';
+            } else if (status === 'completed') {
+                document.getElementById('time-pending').textContent = new Date(createdAt).toLocaleTimeString('en-AU');
+                document.getElementById('time-preparing').textContent = 'Completed';
+                document.getElementById('time-ready').textContent = 'Completed';
+                document.getElementById('time-completed').textContent = 'Completed';
+            }
+        }
+
+        // Calculate and display estimated time
+        function updateEstimatedTime(status, createdAt) {
+            const estimatedTimeDiv = document.getElementById('estimatedTime');
+            const timeRemainingDiv = document.getElementById('timeRemaining');
+
+            const orderTime = new Date(createdAt).getTime();
+            const now = Date.now();
+            const elapsedMinutes = Math.floor((now - orderTime) / 60000);
+
+            if (status === 'completed') {
+                estimatedTimeDiv.style.display = 'none';
+                return;
+            }
+
+            estimatedTimeDiv.style.display = 'block';
+
+            let remainingMinutes;
+            if (status === 'pending') {
+                remainingMinutes = Math.max(0, 35 - elapsedMinutes);
+            } else if (status === 'preparing') {
+                remainingMinutes = Math.max(0, 25 - elapsedMinutes);
+            } else if (status === 'ready') {
+                timeRemainingDiv.textContent = 'Ready for pickup!';
+                return;
+            }
+
+            if (remainingMinutes > 0) {
+                timeRemainingDiv.textContent = `${remainingMinutes} minutes`;
+            } else {
+                timeRemainingDiv.textContent = 'Almost ready!';
+            }
+        }
+
+        // Allow Enter key to search
+        document.getElementById('orderNumberInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                trackOrder();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "rang-mahal",
+  "version": "1.0.0",
+  "description": "Rang Mahal Restaurant Website",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^6.3.0"
+  }
+}
